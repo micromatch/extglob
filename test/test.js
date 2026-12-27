@@ -93,6 +93,17 @@ describe('extglobs', function() {
     match(['a.js', 'a.md', 'b.md', 'b.js', 'c.md'], '!(a|c).@(md|js)', ['b.md', 'b.js']);
   });
 
+  it('should match suffixes after non-final negation alternatives', function() {
+    var re = extglob.makeRe('!(*.js|*.json)');
+
+    assert(re.test('sample.js.gz'));
+    assert(re.test('sample.json.gz'));
+    assert(re.test('sample.gz'));
+
+    assert(!re.test('sample.js'));
+    assert(!re.test('sample.json'));
+  });
+
   it('should support plus (`+`) extglobs', function() {
     match(['cz', 'abz', 'az'], 'a+(z)', ['az']);
     match(['c/z/v', 'z', 'zf', 'fz'], '+(z)', ['z']);
@@ -171,14 +182,14 @@ describe('extglobs', function() {
   it('should support multiple extglobs:', function() {
     var arr = ['a.a', 'a.b', 'a.c', 'a.c.d', 'c.c', 'a.', 'd.d', 'e.e', 'f.f', 'a.abcd'];
     match(arr, '*.(a|b|@(ab|a*@(b))*(c)d)', ['a.a', 'a.b', 'a.abcd']);
-    match(arr, '!(*.a|*.b|*.c)', ['a.', 'a.c.d', 'd.d', 'e.e', 'f.f']);
+    match(arr, '!(*.a|*.b|*.c)', ['a.', 'a.c.d', 'a.abcd', 'd.d', 'e.e', 'f.f']);
     match(arr, '!(*.[^a-c])', ['a.a', 'a.b', 'a.c', 'c.c', 'a.', 'a.abcd']);
     match(arr, '!(*.[a-c])', ['a.', 'a.c.d', 'a.abcd', 'd.d', 'e.e', 'f.f']);
     match(arr, '!(*.[a-c]*)', ['a.', 'a.c.d', 'd.d', 'e.e', 'f.f']);
     match(arr, '!(*.[a-c])*', ['a.', 'd.d', 'e.e', 'f.f']);
     match(arr, '*!(.a|.b|.c)', arr);
     match(arr, '*!(.a|.b|.c)*', arr);
-    match(arr, '*.!(a|b|c)', ['a.c.d', 'a.', 'd.d', 'e.e', 'f.f']);
+    match(arr, '*.!(a|b|c)', ['a.c.d', 'a.', 'a.abcd', 'd.d', 'e.e', 'f.f']);
     match(arr, '*.!(a|b|c)*', ['a.c.d', 'a.', 'd.d', 'e.e', 'f.f']);
   });
 
